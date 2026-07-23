@@ -1,0 +1,23 @@
+# Environments
+.venv/
+
+# Secrets
+.env
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Generated audio & exports
+*.mp3
+exports/
+
+# Editor / OS noise
+.vscode/
+.idea/
+.DS_Store
