@@ -1,5 +1,8 @@
 """Streamlit short-film editor."""
 
+import os
+import subprocess
+
 import streamlit as st
 
 from app.schemas.story import StoryResult
@@ -14,6 +17,7 @@ from app.services.film import (
     probe,
     timing,
 )
+from app.services.movie import render
 
 
 def render_film(result: StoryResult | None) -> None:
@@ -69,10 +73,45 @@ def render_film(result: StoryResult | None) -> None:
     except ValueError as exc:
         st.error(str(exc))
         return
+    st.subheader("Make a movie")
+    mode = st.selectbox("Visuals", ["Illustrated Himalayas", "Local Stable Diffusion"])
+    if mode == "Illustrated Himalayas":
+        st.caption(
+            "Fixed scenes for The Second Pair. Voice edits update narration and captions. Choose Stable Diffusion for new visuals."
+        )
+    else:
+        st.caption(
+            "Uses your installed SD 1.x model to create five stills with camera motion. See SHORT_FILM.md for setup."
+        )
+    gpu = st.checkbox("Try NVIDIA NVENC with CPU fallback")
+    audio = take.getvalue() if take else None
+    film = Film(title, character, tuple(shots))
+    key = (film, mode, audio)
+    if st.button(
+        "Generate short film",
+        type="primary",
+        disabled=bool(take and (duration is None or duration > TARGET)),
+    ):
+        try:
+            if mode == "Local Stable Diffusion" and not os.environ.get("KATHA_MODEL"):
+                raise ValueError(
+                    "Set KATHA_MODEL before starting Streamlit. See SHORT_FILM.md."
+                )
+            with st.spinner("Rendering locally…"):
+                st.session_state.movie = (key, render(film, audio, mode, gpu))
+        except ValueError as exc:
+            st.error(str(exc))
+        except (OSError, subprocess.SubprocessError):
+            st.error(
+                "Render failed. Check FFmpeg, the local model setup and terminal output."
+            )
+    movie = st.session_state.get("movie")
+    if movie and movie[0] == key:
+        st.video(movie[1])
+        st.download_button("Download MP4", movie[1], "short-film.mp4", "video/mp4")
     st.download_button(
         "Download short film kit (.zip)",
         data,
         "short-film.zip",
         "application/zip",
-        type="primary",
     )

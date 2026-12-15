@@ -32,3 +32,29 @@ audio, Nepali text and subtitle checks. For a spoken test, five local
 FFmpeg Flite readings of the example were padded to 9.8 seconds each.
 The upload measured 49.000 seconds. Five suggested 1.800-second cuts
 in pauses brought the test copy to 40.000 seconds.
+
+## Local MP4 rendering
+
+Choose **Generate short film** to preview and download a 720p H.264/AAC movie.
+FFmpeg needs libass, libx264 and (for English synthesis) Flite. Check with
+`ffmpeg -filters | grep -E 'flite|subtitles'`. An uploaded take replaces
+Flite. Use a recording for Nepali and install fonts-noto-core for Devanagari.
+Long takes must be edited first. Optional NVENC retries on CPU if encoding fails.
+
+Illustrated Himalayas renders a fixed animated storyboard for The Second Pair,
+including snowfall, moving prints and a falling bridge. It uses no model.
+For custom visuals, install an SD 1.x pipeline in Diffusers directory format
+with safetensors weights. Set the path to an existing trusted local model.
+The following command installs optional packages and starts the UI:
+
+```bash
+export KATHA_MODEL="$HOME/models/sd15"
+uv run --with torch --with diffusers --with transformers --with accelerate --with safetensors python -m streamlit run app/main.py
+```
+
+Select Local Stable Diffusion. Model loading is offline. Package installation
+requires internet on first use. CUDA uses half precision and CPU offloading.
+Keep actions concise because the model can truncate prompts. Each shot is a
+separate still with a pan, so character details can vary. The score is a
+synthesized ambient drone. Captions are timed to the script rather than
+transcribed from the recording.
