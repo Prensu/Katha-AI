@@ -29,6 +29,7 @@ from app.services.exporter import file_stem, to_markdown, to_text
 from app.services.narrator import narrate
 from app.services.storyteller import StoryTeller
 from app.ui.components import render_story
+from app.ui.film import render_film
 
 st.set_page_config(
     page_title="KathaAI — Story Generator",
@@ -46,6 +47,10 @@ def get_storyteller() -> StoryTeller:
 
 st.title("\U0001F4D6 KathaAI")
 
+
+if st.sidebar.radio("Workspace", ["Story", "Short film"]) == "Short film":
+    render_film(st.session_state.get("result"))
+    st.stop()
 
 with st.sidebar:
     st.header("\U0001F39B\uFE0F Story controls")
