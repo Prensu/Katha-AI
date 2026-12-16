@@ -79,11 +79,12 @@ with st.sidebar:
         help="If the story JSON gets cut off, increase this.",
     )
     st.divider()
+    st.caption("Hugging Face Inference")
     st.markdown(f"**Model:** `{settings.hf_model_repo_id}`")
     if not settings.hf_api_token:
         st.error(
-            "HF_API_TOKEN is missing. Copy `.env.example` to `.env` and add "
-            "your Hugging Face token, then restart the app."
+            "Set HF_API_TOKEN in the project .env file or in Streamlit "
+            "Secrets at the top level, then restart the app."
         )
 
 theme = st.text_input(
@@ -92,7 +93,7 @@ theme = st.text_input(
     help="A theme is a spark, not a plot summary.",
 )
 
-if st.button("\u2728 Generate story", type="primary"):
+if st.button("\u2728 Generate story", type="primary", disabled=not settings.hf_api_token):
     try:
         with st.spinner("Writing your story..."):
             st.session_state["result"] = get_storyteller().generate(

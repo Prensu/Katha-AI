@@ -3,6 +3,7 @@
 
 # Secrets
 .env
+.streamlit/secrets.toml
 
 # Python bytecode
 __pycache__/

@@ -2,6 +2,9 @@
 
 from functools import lru_cache
 
+from pathlib import Path
+
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -13,14 +16,20 @@ class Settings(BaseSettings):
     """
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=Path(__file__).resolve().parents[1] / ".env",
         env_file_encoding="utf-8",
         extra="ignore",
     )
 
     # --- Hugging Face ---
-    hf_api_token: str = ""
+    hf_api_token: str = Field(default="", repr=False, exclude=True)
     hf_model_repo_id: str = "openai/gpt-oss-120b"
+
+    @field_validator("hf_api_token")
+    @classmethod
+    def normalize_token(cls, value: str) -> str:
+        token = value.strip()
+        return "" if token == "your_hugging_face_token_here" else token
 
     # --- Generation defaults (high temperature = creative stories) ---
     default_temperature: float = 0.9
